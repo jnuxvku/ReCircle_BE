@@ -1,0 +1,91 @@
+# API
+
+JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` in Da Nang (UTC+7), timestamps are ISO 8601 UTC.
+
+**Role:** send `X-Role: resident` (default) or `X-Role: collector`. Demo only, not a login.
+
+**Errors:** `{ "code": "ALREADY_RESERVED", "message": "..." }`. Use `code` in programs.
+
+| Status | Codes |
+|---|---|
+| 400 | `INVALID_REQUEST`, `INVALID_ROLE`, `INVALID_DATE`, `INVALID_PHOTO`, `PHOTO_TOO_LARGE`, `NOT_FOR_PICKUP` |
+| 403 | `WRONG_ROLE`, `NOT_YOURS` |
+| 404 | `NOT_FOUND` |
+| 409 | `ALREADY_RESERVED`, `WRONG_STATUS`, `NOT_PICKED_UP`, `ALREADY_DROPPED_OFF`, `ALREADY_REVIEWED` |
+| 502 | `AI_UNAVAILABLE` |
+
+## Values
+
+- `cat`: `recyclable` `food` `other` `hazard`
+- `material`: `pet` `cardboard` `paper` `alu` `food` `other`
+- post `status`: `posted` → `reserved` → `pickedUp` → `recycled`
+- pickup `status`: `waiting` (hand-over, giver must confirm) → `confirmed` → `completed`
+- `windowIdx`: `0` today–Sat 17:00–20:00, `1` tomorrow 08:00–11:00, `2` weekend
+
+## Posts
+
+| Call | Who | |
+|---|---|---|
+| `GET /posts?lat&lng&radius` | all | `posted` and `reserved` posts, newest first. `radius` in metres, optional |
+| `GET /posts/mine` | all | The caller's own posts, any status |
+| `GET /posts/{id}` | all | |
+| `POST /posts` | resident | 201 |
+| `POST` / `DELETE /posts/{id}/favorite` | all | Returns the post |
+| `GET /photos/{id}` | all | Image bytes. Post `photos` are paths like `/photos/...` |
+
+```json
+{ "title": "12 PET bottles", "cat": "recyclable", "material": "pet", "kg": 0.4, "qty": 12,
+  "windowIdx": 0, "door": true, "area": "Hải Châu", "address": "24 Lê Duẩn, Hải Châu",
+  "lat": 16.0713, "lng": 108.215, "photos": ["data:image/jpeg;base64,..."] }
+```
+
+`photos`: up to 5, JPEG, PNG or WebP, 2 MB each. A post in a response also has `giver`, `giverShares`, `owner` (`me` | `other`), `distM`, `saves`, `saved`, `createdAt`, `status`. `address` and `pickup` are present only for the giver and the collector (address: once confirmed).
+
+## Pickups
+
+A post has at most one active pickup, so pickups are addressed by post id.
+
+| Call | Who | Body |
+|---|---|---|
+| `GET /pickups` | collector | |
+| `POST /posts/{id}/reserve` | collector | `{ "date": "2026-12-24", "time": "18:00", "message": "..." }`. `date` defaults to today |
+| `POST /pickups/{postId}/confirm` | giver | |
+| `PATCH /pickups/{postId}` | giver or collector | `{ "time": "18:30", "date": "..." }`, `date` optional |
+| `DELETE /pickups/{postId}` | giver or collector | 204, the post is free again |
+| `POST /pickups/{postId}/complete` | collector | `{ "kg": 0.4, "scaleUsed": false, "sorted": "yes\|partly\|no", "photos": [] }` |
+| `POST /pickups/{postId}/thanks` | giver | `{ "tag": "onTime\|friendly\|careful" }` |
+
+## Drop-off and impact
+
+`POST /dropoffs` (collector): `{ "scaleKg": 9.2, "postIds": ["p1", "p2"], "receipt": "data:image/..." }`, `receipt` optional
+
+```json
+{ "id": "...", "scaleKg": 9.2, "co2": 11.93, "items": [{ "postId": "p1", "estKg": 0.4, "finalKg": 0.43, "co2": 0.65 }] }
+```
+
+`GET /impact`: `{ co2, items, kg, points, confirmed, confirmedCo2, weekly[6], byMaterial }`. Counts only weights confirmed at the scrap dealer.
+
+## Classification
+
+`POST /classify`: `{ "image": "data:image/...", "hint": "ok|unsure|rejected" }`. `hint` only picks a sample result.
+
+**For the AI server (Khoa):** with `AI_SERVER_URL` set, this server sends `POST {AI_SERVER_URL}/classify` with `{ "image": "data:image/..." }` and expects one of these within 20 seconds:
+
+```json
+{ "status": "ok", "cat": "recyclable", "material": "pet", "kg": 0.4, "qty": 12, "confidence": 94, "item": "PET bottle" }
+{ "status": "unsure", "confidence": 52 }
+{ "status": "rejected", "reason": "hazard" }
+```
+
+`reason` is `hazard` or `not-recyclable`; `confidence` is 0–100; `qty` and `item` are optional. Anything else becomes `502 AI_UNAVAILABLE`.
+
+## Sorting guide and review
+
+| Call | |
+|---|---|
+| `GET /guide/items?q&lang` | Common items, or a search in any language. `lang`: `en` `vi` `ko` |
+| `POST /reviews` | `{ "confidence": 52, "photo": "data:image/..." }`, "Send to a reviewer" |
+| `GET /admin/reviews` | `{ pending, reviewed, accuracy, items[] }` |
+| `POST /admin/reviews/{id}` | `{ "correct": false, "label": "other" }`, returns the updated queue |
+
+`POST /demo/reset` (only with `DEMO=true`) deletes everything and restores the sample data.
