@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: recircle
+      POSTGRES_USER: recircle
+      POSTGRES_PASSWORD: recircle   # local development only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+volumes:
+  db:
