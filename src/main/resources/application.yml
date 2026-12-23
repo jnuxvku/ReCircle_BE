@@ -1,6 +1,9 @@
 spring:
   application:
     name: recircle-be
+  config:
+    # Local settings and keys, one NAME=value per line. Never committed
+    import: optional:file:.env[.properties]
   datasource:
     url: jdbc:h2:mem:recircle;DB_CLOSE_DELAY=-1
   jpa:
@@ -20,3 +23,9 @@ recircle:
   demo: ${DEMO:true}
   # Khoa's classification server. Empty = sample results
   ai-server-url: ${AI_SERVER_URL:}
+  maps:
+    # openrouteservice key (account.heigit.org). Empty = the public Photon and OSRM demo servers
+    ors-key: ${ORS_API_KEY:}
+    ors-url: https://api.heigit.org
+    photon-url: https://photon.komoot.io
+    osrm-url: https://router.project-osrm.org
