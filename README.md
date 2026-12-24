@@ -24,12 +24,15 @@ Tests: `./gradlew test`
 
 ## Settings
 
+Set these as environment variables, or in a `.env` file in this folder (one `NAME=value` per line, ignored by Git).
+
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `8080` | |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | local compose values | Used with the `postgres` profile |
 | `CORS_ORIGINS` | local Vite ports and GitHub Pages | Web origins that may call the API |
 | `AI_SERVER_URL` | empty | Classification server. Empty = sample results |
+| `ORS_API_KEY` | empty | [openrouteservice](https://account.heigit.org) key for routes, and for place search when Photon is down. Empty = the public OSRM demo server for routes, which is for light use only |
 | `DEMO` | `true` | Sample data and `POST /demo/reset` |
 
 ## Before a public launch

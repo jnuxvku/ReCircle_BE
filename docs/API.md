@@ -12,7 +12,7 @@ JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` 
 | 403 | `WRONG_ROLE`, `NOT_YOURS` |
 | 404 | `NOT_FOUND` |
 | 409 | `ALREADY_RESERVED`, `WRONG_STATUS`, `NOT_PICKED_UP`, `ALREADY_DROPPED_OFF`, `ALREADY_REVIEWED` |
-| 502 | `AI_UNAVAILABLE` |
+| 502 | `AI_UNAVAILABLE`, `MAP_UNAVAILABLE` |
 
 ## Values
 
@@ -78,6 +78,18 @@ A post has at most one active pickup, so pickups are addressed by post id.
 ```
 
 `reason` is `hazard` or `not-recyclable`; `confidence` is 0–100; `qty` and `item` are optional. Anything else becomes `502 AI_UNAVAILABLE`.
+
+## Places and routes
+
+`GET /places?q=le duan`: up to 6 places in and around Da Nang, `[{ "name": "24 Đường Lê Duẩn", "area": "Hải Châu", "lat": 16.0716, "lng": 108.2219 }]`. Under 2 characters returns `[]`.
+
+`POST /route`: `{ "points": [[16.061, 108.203], ...], "optimize": true }`, 2–25 points as `[lat, lng]`. The first and last points stay in place; `optimize` reorders those between.
+
+```json
+{ "order": [0, 2, 1, 3], "km": 4.3, "min": 11, "line": [[16.061, 108.203], [16.0612, 108.2034]] }
+```
+
+`order` holds indexes into `points`, `line` follows the roads, `min` is driving time only.
 
 ## Sorting guide and review
 
