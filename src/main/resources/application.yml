@@ -24,7 +24,8 @@ recircle:
   # Khoa's classification server. Empty = sample results
   ai-server-url: ${AI_SERVER_URL:}
   maps:
-    # openrouteservice key (account.heigit.org). Empty = the public Photon and OSRM demo servers
+    # openrouteservice key (account.heigit.org). For routes, and for search when Photon is down.
+    # Empty = the public OSRM demo server
     ors-key: ${ORS_API_KEY:}
     ors-url: https://api.heigit.org
     photon-url: https://photon.komoot.io

@@ -18,13 +18,18 @@ class OpenRouteServiceTest extends ApiTest {
         server = new MapStandIn();
         registry.add("recircle.maps.ors-key", () -> "test-key");
         registry.add("recircle.maps.ors-url", () -> server.url);
+        registry.add("recircle.maps.photon-url", () -> server.url);
     }
 
     @Test
-    void searches() throws Exception {
+    void searchesPhotonFirstAndItselfWhenThatIsDown() throws Exception {
+        server.replies.put("/api/", """
+                {"features":[{"properties":{"name":"Đường Lê Duẩn","district":"Hải Châu"},"geometry":{"coordinates":[108.2219,16.0716]}}]}""");
+        get(RESIDENT, "/places?q=le duan").andExpect(jsonPath("$[0].area").value("Hải Châu"));
+        server.replies.remove("/api/");
         server.replies.put("/pelias/v1/autocomplete", """
-                {"features":[{"properties":{"name":"24 Lê Duẩn","county":"Hải Châu","locality":"Đà Nẵng"},"geometry":{"coordinates":[108.2219,16.0716]}}]}""");
-        get(RESIDENT, "/places?q=le duan").andExpect(jsonPath("$[0].name").value("24 Lê Duẩn")).andExpect(jsonPath("$[0].area").value("Hải Châu"));
+                {"features":[{"properties":{"name":"24 Lê Duẩn","county":"Thanh Khe"},"geometry":{"coordinates":[108.2219,16.0716]}}]}""");
+        get(RESIDENT, "/places?q=le duan").andExpect(jsonPath("$[0].name").value("24 Lê Duẩn")).andExpect(jsonPath("$[0].area").value("Đà Nẵng"));
         assertThat(server.key).isEqualTo("test-key");
     }
 

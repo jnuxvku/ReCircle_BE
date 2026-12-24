@@ -7,16 +7,29 @@ import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 
-/** openrouteservice (HeiGIT). One key covers search, directions and optimization. */
+/**
+ * openrouteservice (HeiGIT): routes, and place search when the public one is down. Its districts are
+ * often wrong in Da Nang (24 Lê Duẩn comes back as Thanh Khe, not Hải Châu), so it is not asked first.
+ */
 class OpenRouteService implements MapProvider {
     private final RestClient http;
+    private final MapProvider firstSearch;
 
-    OpenRouteService(RestClient http, String url, String key) {
+    OpenRouteService(RestClient http, String url, String key, MapProvider firstSearch) {
+        this.firstSearch = firstSearch;
         this.http = http.mutate().baseUrl(url).defaultHeader("Authorization", key).build();
     }
 
     @Override
     public List<Place> search(String text) {
+        try {
+            return firstSearch.search(text);
+        } catch (RuntimeException e) {
+            return ownSearch(text);
+        }
+    }
+
+    private List<Place> ownSearch(String text) {
         JsonNode json = http.get().uri("/pelias/v1/autocomplete?text={q}&size=6&focus.point.lat={lat}&focus.point.lon={lng}"
                         + "&boundary.rect.min_lon={w}&boundary.rect.min_lat={s}&boundary.rect.max_lon={e}&boundary.rect.max_lat={n}",
                 text, CENTER.lat(), CENTER.lng(), WEST, SOUTH, EAST, NORTH).retrieve().body(JsonNode.class);
@@ -24,8 +37,7 @@ class OpenRouteService implements MapProvider {
         for (JsonNode f : json.path("features")) {
             JsonNode p = f.path("properties");
             JsonNode at = f.path("geometry").path("coordinates");
-            places.add(new Place(p.path("name").asString(""), p.path("county").asString(p.path("locality").asString("Đà Nẵng")),
-                    at.path(1).asDouble(), at.path(0).asDouble()));
+            places.add(new Place(p.path("name").asString(""), "Đà Nẵng", at.path(1).asDouble(), at.path(0).asDouble()));
         }
         return places;
     }

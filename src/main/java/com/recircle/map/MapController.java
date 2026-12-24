@@ -48,7 +48,8 @@ class MapController {
         // the OSRM server labels gzip replies as deflate, which Java cannot unpack
         factory.enableCompression(false);
         RestClient http = RestClient.builder().requestFactory(factory).build();
-        this.maps = key.isBlank() ? new PublicMaps(http, photon, osrm) : new OpenRouteService(http, orsUrl, key.strip());
+        MapProvider open = new PublicMaps(http, photon, osrm);
+        this.maps = key.isBlank() ? open : new OpenRouteService(http, orsUrl, key.strip(), open);
     }
 
     @GetMapping("/places")
