@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: recircle-be
+  datasource:
+    url: jdbc:h2:mem:recircle;DB_CLOSE_DELAY=-1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+
+recircle:
+  # Comma-separated origins that may call the API from a browser
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173,https://jnuxvku.github.io}
+  # Sample data on an empty database, and POST /demo/reset
+  demo: ${DEMO:true}
+  # Khoa's classification server. Empty = sample results
+  ai-server-url: ${AI_SERVER_URL:}
