@@ -29,11 +29,19 @@ Set these as environment variables, or in a `.env` file in this folder (one `NAM
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `8080` | |
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | local compose values | Used with the `postgres` profile |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, or `DB_URL`; `DB_USER`, `DB_PASSWORD` | local compose values | Used with the `postgres` profile |
 | `CORS_ORIGINS` | local Vite ports and GitHub Pages | Web origins that may call the API |
 | `AI_SERVER_URL` | empty | Classification server. Empty = sample results |
 | `ORS_API_KEY` | empty | [openrouteservice](https://account.heigit.org) key for routes, and for place search when Photon is down. Empty = the public OSRM demo server for routes, which is for light use only |
 | `DEMO` | `true` | Sample data and `POST /demo/reset` |
+
+## Deploy
+
+`render.yaml` sets up the API and PostgreSQL on [Render](https://render.com): **New > Blueprint**, pick this repository, enter `ORS_API_KEY`. After that every push to `main` deploys.
+
+Free plan: the API sleeps after 15 minutes without requests and takes a minute or more to wake up. The database is deleted after 30 days (plus 14 days to upgrade it).
+
+Then set the repository variable `VITE_API_URL` in the frontend repository to the API's address and run its Pages workflow again.
 
 ## Before a public launch
 
