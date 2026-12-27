@@ -66,7 +66,8 @@ public class PostViews {
                 p.getArea(), exact ? p.getAddress() : null,
                 exact ? p.getLat() : approximate(p.getLat()), exact ? p.getLng() : approximate(p.getLng()),
                 Numbers.distanceM(lat, lng, approximate(p.getLat()), approximate(p.getLng())),
-                p.getCreatedAt(), p.getCategory(), p.getMaterial(), p.getKg(), p.getQty(), p.getWindowIdx(), p.isDoor(),
+                p.getCreatedAt(), p.getCategory(), p.getMaterial(), p.getKg(), p.getQty(), p.getWindowIdx(),
+                p.getWindowFrom(), p.getWindowTo(), p.isDoor(),
                 favs.size(), favs.stream().anyMatch(f -> f.getUserId().equals(caller.getId())),
                 p.getGiver().getName(), giverShares, mine ? "me" : "other", p.getStatus(), photoUrls,
                 pickup != null && (mine || collecting) ? PickupView.of(pickup, null, completed.getOrDefault(pickup.getCollector().getId(), 0)) : null);

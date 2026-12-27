@@ -30,7 +30,8 @@ JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` 
 - `material`: `pet` `cardboard` `paper` `alu` `food` `other`
 - post `status`: `posted` → `reserved` → `pickedUp` → `recycled`
 - pickup `status`: `waiting` (the giver must accept) → `confirmed` → `completed`
-- `windowIdx`: `0` today–Sat 17:00–20:00, `1` tomorrow 08:00–11:00, `2` weekend
+- `windowIdx`: `0` today–Sat 17:00–20:00, `1` tomorrow 08:00–11:00, `2` weekend. Older posts only have this
+- `windowFrom`, `windowTo`: the hours of every day the giver chose, `HH:mm`. Optional, but send both. They win over `windowIdx`
 
 ## Posts
 
@@ -45,7 +46,7 @@ JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` 
 
 ```json
 { "title": "12 PET bottles", "cat": "recyclable", "material": "pet", "kg": 0.4, "qty": 12,
-  "windowIdx": 0, "door": true, "area": "Hải Châu", "address": "24 Lê Duẩn, Hải Châu",
+  "windowIdx": 0, "windowFrom": "09:30", "windowTo": "21:00", "door": true, "area": "Hải Châu", "address": "24 Lê Duẩn, Hải Châu",
   "lat": 16.0713, "lng": 108.215, "photos": ["data:image/jpeg;base64,..."] }
 ```
 

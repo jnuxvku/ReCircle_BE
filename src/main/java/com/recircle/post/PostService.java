@@ -49,9 +49,12 @@ public class PostService {
         if (d.cat() == Category.HAZARD) {
             throw ApiException.badRequest("NOT_FOR_PICKUP", "Hazardous items cannot be posted for pickup.");
         }
+        if ((d.windowFrom() == null) != (d.windowTo() == null) || (d.windowFrom() != null && !d.windowFrom().isBefore(d.windowTo()))) {
+            throw ApiException.badRequest("INVALID_WINDOW", "The pickup window must have a start and a later end.");
+        }
         Post post = posts.save(new Post(UUID.randomUUID().toString(), caller, d.title().strip(), d.desc(), d.cat(), d.material(),
                 d.kg(), d.qty(), d.windowIdx(), d.door(),
-                new Post.Place(d.area(), d.address(), d.lat(), d.lng()), Instant.now(clock)));
+                new Post.Place(d.area(), d.address(), d.lat(), d.lng()), Instant.now(clock)).withWindow(d.windowFrom(), d.windowTo()));
         List<String> urls = d.photos() == null ? List.of() : d.photos();
         for (int i = 0; i < urls.size(); i++) photos.save(Photo.of(Photo.Kind.SHARE, post.getId(), i, urls.get(i)));
         return views.one(post, caller);

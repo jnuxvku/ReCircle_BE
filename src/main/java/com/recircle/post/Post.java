@@ -9,6 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import java.time.Instant;
+import java.time.LocalTime;
 
 @Entity
 public class Post {
@@ -35,6 +36,9 @@ public class Post {
     private double kg;
     private int qty;
     private int windowIdx;
+    /** The hours of every day the giver chose. Null on posts that only have a {@code windowIdx}. */
+    private LocalTime windowFrom;
+    private LocalTime windowTo;
     private boolean door;
     @Enumerated(EnumType.STRING)
     private PostStatus status = PostStatus.POSTED;
@@ -78,6 +82,12 @@ public class Post {
         status = to;
     }
 
+    public Post withWindow(LocalTime from, LocalTime to) {
+        this.windowFrom = from;
+        this.windowTo = to;
+        return this;
+    }
+
     public boolean isSample() { return titleKey != null; }
     public String getId() { return id; }
     public AppUser getGiver() { return giver; }
@@ -94,6 +104,8 @@ public class Post {
     public double getKg() { return kg; }
     public int getQty() { return qty; }
     public int getWindowIdx() { return windowIdx; }
+    public LocalTime getWindowFrom() { return windowFrom; }
+    public LocalTime getWindowTo() { return windowTo; }
     public boolean isDoor() { return door; }
     public PostStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
