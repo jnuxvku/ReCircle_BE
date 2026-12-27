@@ -27,7 +27,7 @@ class DropoffApiTest extends ApiTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.items[?(@.postId=='p1')].finalKg").value(1.1))
                 .andExpect(jsonPath("$.items[?(@.postId=='p2')].finalKg").value(3.3))
-                .andExpect(jsonPath("$.co2").value(5.94)); // 1.1 x 1.5 + 3.3 x 1.3
+                .andExpect(jsonPath("$.co2").value(13.365)); // 1.1 x 1.17 + 3.3 x 3.66
         get(RESIDENT, "/posts/p1").andExpect(jsonPath("$.status").value("recycled"));
     }
 
@@ -35,16 +35,27 @@ class DropoffApiTest extends ApiTest {
     void confirmedImpactStaysTheSameWhenNewPickupsStart() throws Exception {
         get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(0.0)).andExpect(jsonPath("$.confirmed").value(false));
         pickUp("p1", 2);
-        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(0.0));
-        send(COLLECTOR, "/dropoffs", "{\"scaleKg\":2,\"postIds\":[\"p1\"]}").andExpect(status().isCreated());
+        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(2.3)).andExpect(jsonPath("$.items").value(1))
+                .andExpect(jsonPath("$.confirmed").value(false)).andExpect(jsonPath("$.confirmedCo2").value(0.0));
+        send(COLLECTOR, "/dropoffs", "{\"scaleKg\":3,\"postIds\":[\"p1\"]}").andExpect(status().isCreated());
         for (String role : List.of(RESIDENT, COLLECTOR)) {
-            get(role, "/impact").andExpect(jsonPath("$.co2").value(3.0)).andExpect(jsonPath("$.items").value(1))
+            get(role, "/impact").andExpect(jsonPath("$.co2").value(3.5)).andExpect(jsonPath("$.items").value(1))
                     .andExpect(jsonPath("$.points").value(12)).andExpect(jsonPath("$.confirmed").value(true))
-                    .andExpect(jsonPath("$.byMaterial.pet").value(2.0)).andExpect(jsonPath("$.weekly", contains(0.0, 0.0, 0.0, 0.0, 0.0, 2.0)));
+                    .andExpect(jsonPath("$.byMaterial.pet").value(3.0)).andExpect(jsonPath("$.weekly", contains(0.0, 0.0, 0.0, 0.0, 0.0, 3.0)));
         }
         reserve("p3");
         pickUp("p3", 5);
-        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(3.0)).andExpect(jsonPath("$.confirmed").value(false));
+        get(COLLECTOR, "/impact").andExpect(jsonPath("$.confirmedCo2").value(3.5)).andExpect(jsonPath("$.items").value(2)).andExpect(jsonPath("$.confirmed").value(false));
+    }
+
+    @Test
+    void keepsTheEstimateWhenNothingWasWeighed() throws Exception {
+        pickUp("p1", 0.025);
+        send(COLLECTOR, "/dropoffs", "{\"postIds\":[\"p1\"]}").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.items[0].finalKg").value(0.025)).andExpect(jsonPath("$.co2").value(0.029));
+        get(RESIDENT, "/posts/p1").andExpect(jsonPath("$.status").value("recycled")).andExpect(jsonPath("$.pickup.measured").value(false));
+        get(RESIDENT, "/impact").andExpect(jsonPath("$.co2").value(0.029)).andExpect(jsonPath("$.kg").value(0.025))
+                .andExpect(jsonPath("$.confirmed").value(false)).andExpect(jsonPath("$.confirmedCo2").value(0.0));
     }
 
     @Test

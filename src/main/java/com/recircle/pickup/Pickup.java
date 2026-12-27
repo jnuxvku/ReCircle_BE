@@ -38,11 +38,13 @@ public class Pickup {
     private Instant completedAt;
     private String thanks;
 
-    // Set once at the scrap dealer and never recalculated
+    // Set once at the drop-off and never recalculated
     private String dropoffId;
     private Double finalKg;
     private Double finalCo2;
     private Instant recycledAt;
+    /** false when nothing was weighed and finalKg is the estimate. Null on rows from before this existed: those were weighed */
+    private Boolean measured;
 
     protected Pickup() {}
 
@@ -86,12 +88,13 @@ public class Pickup {
         thanks = tag;
     }
 
-    public void recycle(String dropoffId, double finalKg, double finalCo2, Instant at) {
+    public void recycle(String dropoffId, double finalKg, double finalCo2, boolean measured, Instant at) {
         requireStatus(PickupStatus.COMPLETED);
         if (recycledAt != null) throw ApiException.conflict("ALREADY_DROPPED_OFF", "This pickup was already dropped off.");
         this.dropoffId = dropoffId;
         this.finalKg = finalKg;
         this.finalCo2 = finalCo2;
+        this.measured = measured;
         this.recycledAt = at;
     }
 
@@ -121,5 +124,10 @@ public class Pickup {
     public String getThanks() { return thanks; }
     public Double getFinalKg() { return finalKg; }
     public Double getFinalCo2() { return finalCo2; }
+    /** Whether the final weight came from a scale. Null before the drop-off */
+    public Boolean getMeasured() { return recycledAt == null ? null : !Boolean.FALSE.equals(measured); }
+    /** The best weight known so far */
+    public double bestKg() { return finalKg != null ? finalKg : kg != null ? kg : post.getKg(); }
+    public double bestCo2() { return finalCo2 != null ? finalCo2 : post.getMaterial().co2(bestKg()); }
     public Instant getRecycledAt() { return recycledAt; }
 }

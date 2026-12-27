@@ -65,7 +65,7 @@ Credits: training code and class list from [lizuju/garbage265](https://github.co
 
 ## Sample values to replace
 
-- CO₂e factors: `Material.java` (EPA WARM v16 table, Data team)
+- CO₂e factors: `Material.java`, from EPA WARM v16 (recycling or composting instead of landfilling)
 - Sorting rules: `src/main/resources/guide-items.json` (Data team)
 - Category, typical weight and names of what the AI recognises: `src/main/resources/ai/items.csv`. A draft, to be confirmed by the Data team
 

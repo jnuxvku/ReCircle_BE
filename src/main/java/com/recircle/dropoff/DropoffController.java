@@ -6,7 +6,6 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -17,8 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 class DropoffController {
+    /** Without {@code scaleKg} nothing was weighed, and the estimates are kept. */
     record Body(
-            @NotNull @DecimalMin("0.01") @DecimalMax("5000") Double scaleKg,
+            @DecimalMin("0.01") @DecimalMax("5000") Double scaleKg,
             @NotEmpty @Size(max = 100) List<@NotBlank String> postIds,
             String receipt) {}
 
