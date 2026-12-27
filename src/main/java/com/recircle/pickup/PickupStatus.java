@@ -2,7 +2,8 @@ package com.recircle.pickup;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** WAITING is for hand-over posts: the giver has to be home, so they confirm the time first. */
+/** Every pickup starts WAITING: the giver accepts the collector first, and only then is the address shown.
+ * Sample posts have nobody behind them to accept, so those start CONFIRMED. */
 public enum PickupStatus {
     WAITING, CONFIRMED, COMPLETED, CANCELLED;
 

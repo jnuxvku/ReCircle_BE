@@ -4,6 +4,7 @@ import com.recircle.post.Category;
 import com.recircle.post.Material;
 import com.recircle.review.Review;
 import com.recircle.review.ReviewRepository;
+import com.recircle.user.AppUser;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.core.annotation.Order;
@@ -21,7 +22,7 @@ class ReviewDemoData implements DemoData {
     }
 
     @Override
-    public void seed() {
+    public void seed(AppUser resident, AppUser collector) {
         if (reviews.existsById("r1")) return;
         Instant now = Instant.now(clock);
         reviews.save(new Review("r1", "admin.i1", 52, Category.RECYCLABLE, Material.PET, true, now));

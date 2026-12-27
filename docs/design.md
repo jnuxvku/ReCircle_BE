@@ -14,11 +14,13 @@ photo → AI result → post → reservation → pickup → scrap dealer → con
 
 - **Status:** `posted → reserved → pickedUp → recycled`. Only `Post.move` changes it. Cancelling a reservation returns the post to `posted`.
 - **Double reservations:** every change locks the post row, so one of two simultaneous requests gets `409 ALREADY_RESERVED`.
-- **Hand-over posts** wait for the giver to confirm the time. "Leave at the door" posts are confirmed at once.
-- **Address:** only the giver and the collector with a confirmed pickup get it. Everyone else gets coordinates rounded to about 110 m. `PostViews` decides this for every endpoint.
+- **Every reservation waits for the giver to accept,** "leave at the door" ones too. In the December 2026 survey, 12 of 20 people did not like sharing their home location with a collector. Sample posts have nobody to accept, so those are accepted at once.
+- **Accounts** are anonymous and made on first use: a nickname per role and one random key per device, which is also the recovery code. The server stores only its hash. No name, phone number, email or gender is asked for.
+- **Admin** calls need one team password (`ADMIN_PASSWORD`). Without it they are closed.
+- **Address:** only the giver and the collector whose pickup the giver accepted get it. Everyone else gets coordinates rounded to about 110 m. `PostViews` decides this for every endpoint.
 - **Weights:** the scale reading is split by each pickup's weight. Final weight and CO₂e are stored at the drop-off and never recalculated.
 - **AI:** the app always calls this server, which forwards the photo to `AI_SERVER_URL`.
 
 ## Not included
 
-Login, Zalo, deployment, payments, chat, route optimisation (stops are in time order).
+Verified identity, Zalo login, deployment, payments, chat, route optimisation (stops are in time order).

@@ -2,6 +2,7 @@ package com.recircle;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,24 +15,34 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** Drives the real API on H2, starting every test from fresh samples. */
-@SpringBootTest
+@SpringBootTest(properties = "recircle.admin-password=" + ApiTest.ADMIN)
 @AutoConfigureMockMvc
 abstract class ApiTest {
     static final String RESIDENT = "resident";
     static final String COLLECTOR = "collector";
+    static final String ADMIN = "team-test-only";
     static final String PNG = "data:image/png;base64,iVBORw0KGgo=";
 
     @Autowired
     MockMvc mvc;
 
+    /** The device that {@link #call} acts for. */
+    String key;
+
+    String newDevice() throws Exception {
+        return read(mvc.perform(post("/accounts").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"resident\":\"Green Turtle 27\",\"collector\":\"Red Crab 5\"}")), "$.key");
+    }
+
     @BeforeEach
     void reset() throws Exception {
-        mvc.perform(post("/demo/reset"));
-        mvc.perform(post("/demo/samples"));
+        key = newDevice();
+        send(RESIDENT, "/demo/reset", null).andExpect(status().isNoContent());
+        send(RESIDENT, "/demo/samples", null).andExpect(status().isNoContent());
     }
 
     ResultActions call(String role, HttpMethod method, String url, String body) throws Exception {
-        var req = request(method, url).header("X-Role", role);
+        var req = request(method, url).header("X-Role", role).header("Authorization", "Bearer " + key).header("X-Admin-Password", ADMIN);
         if (body != null) req.contentType(MediaType.APPLICATION_JSON).content(body);
         return mvc.perform(req);
     }

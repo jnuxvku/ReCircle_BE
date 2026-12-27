@@ -1,6 +1,7 @@
 package com.recircle.demo;
 
 import com.recircle.dropoff.DropoffRepository;
+import com.recircle.user.AppUser;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,7 @@ class DropoffDemoData implements DemoData {
     }
 
     @Override
-    public void seed() {}
+    public void seed(AppUser resident, AppUser collector) {}
 
     @Override
     public void clear() {

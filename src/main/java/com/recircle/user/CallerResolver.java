@@ -10,14 +10,13 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
 /**
- * Supplies the {@link AppUser} parameter of controller methods.
- *
- * <p>DEMO ONLY: the X-Role header picks one of two shared accounts, so this is not
- * authentication. When the login method is decided, replace the lookup here; the
- * services already check who owns what.
+ * Supplies the {@link AppUser} parameter of controller methods: the account that belongs to the key in
+ * {@code Authorization: Bearer <key>}, in the role named by {@code X-Role}.
  */
 @Component
 public class CallerResolver implements HandlerMethodArgumentResolver {
+    private static final String BEARER = "Bearer ";
+
     private final UserRepository users;
 
     CallerResolver(UserRepository users) {
@@ -33,12 +32,17 @@ public class CallerResolver implements HandlerMethodArgumentResolver {
     public AppUser resolveArgument(
             MethodParameter parameter, ModelAndViewContainer mav, NativeWebRequest request, WebDataBinderFactory binder) {
         String role = request.getHeader("X-Role");
-        String id = switch (role == null ? "resident" : role) {
-            case "resident" -> AppUser.DEMO_RESIDENT;
-            case "collector" -> AppUser.DEMO_COLLECTOR;
+        Role wanted = switch (role == null ? "resident" : role) {
+            case "resident" -> Role.RESIDENT;
+            case "collector" -> Role.COLLECTOR;
             default -> throw ApiException.badRequest("INVALID_ROLE", "X-Role must be resident or collector.");
         };
-        return users.findById(id).orElseThrow(
-                () -> new ApiException(HttpStatus.UNAUTHORIZED, "NO_ACCOUNT", "There is no account for this role."));
+        String auth = request.getHeader("Authorization");
+        if (auth == null || !auth.startsWith(BEARER)) throw noAccount();
+        return users.findByKeyHashAndRole(AccountKey.hash(auth.substring(BEARER.length())), wanted).orElseThrow(CallerResolver::noAccount);
+    }
+
+    private static ApiException noAccount() {
+        return new ApiException(HttpStatus.UNAUTHORIZED, "NO_ACCOUNT", "This key belongs to no account. Create one with POST /accounts.");
     }
 }

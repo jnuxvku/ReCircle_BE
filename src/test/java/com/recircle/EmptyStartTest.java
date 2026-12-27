@@ -14,6 +14,7 @@ class EmptyStartTest extends ApiTest {
     @Override
     @BeforeEach
     void reset() throws Exception {
+        key = newDevice();
         send(RESIDENT, "/demo/reset", null).andExpect(status().isNoContent());
     }
 
@@ -37,6 +38,7 @@ class EmptyStartTest extends ApiTest {
         String second = createPost(true);
         get(COLLECTOR, "/posts/" + first).andExpect(jsonPath("$.giverShares").value(2)).andExpect(jsonPath("$.saves").value(0));
         send(COLLECTOR, "/posts/" + first + "/reserve", "{\"time\":\"18:00\"}").andExpect(jsonPath("$.collectorPickups").value(0));
+        send(RESIDENT, "/pickups/" + first + "/confirm", null);
         send(COLLECTOR, "/pickups/" + first + "/complete", "{\"kg\":2,\"sorted\":\"yes\"}").andExpect(jsonPath("$.collectorPickups").value(1));
         send(COLLECTOR, "/posts/" + second + "/reserve", "{\"time\":\"18:00\"}").andExpect(status().isCreated());
         get(RESIDENT, "/posts/" + second).andExpect(jsonPath("$.pickup.collectorPickups").value(1));
@@ -49,7 +51,8 @@ class EmptyStartTest extends ApiTest {
             send(RESIDENT, "/demo/samples", null).andExpect(status().isNoContent());
             get(RESIDENT, "/posts").andExpect(jsonPath("$", hasSize(6))).andExpect(jsonPath("$[0].id").value(mine));
         }
-        reset();
+        send(RESIDENT, "/demo/reset", null);
         get(RESIDENT, "/posts").andExpect(jsonPath("$", hasSize(0)));
+        get(RESIDENT, "/me").andExpect(jsonPath("$.name").value("Green Turtle 27")); // accounts stay
     }
 }
