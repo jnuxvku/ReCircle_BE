@@ -1,0 +1,38 @@
+name: CI and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew test --no-daemon
+
+  # Asks Render to build and start this commit. Render's dashboard shows whether that worked
+  deploy:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: render
+    steps:
+      - env:
+          # Secret address from Render: recircle-be > Settings > Deploy Hook
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Add the repository secret RENDER_DEPLOY_HOOK_URL (Render > recircle-be > Settings > Deploy Hook)"
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 60 --retry 3 -X POST "$HOOK&ref=$GITHUB_SHA"
