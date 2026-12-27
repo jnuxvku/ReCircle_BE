@@ -22,6 +22,7 @@ class ReviewDemoData implements DemoData {
 
     @Override
     public void seed() {
+        if (reviews.existsById("r1")) return;
         Instant now = Instant.now(clock);
         reviews.save(new Review("r1", "admin.i1", 52, Category.RECYCLABLE, Material.PET, true, now));
         reviews.save(new Review("r2", "admin.i2", 64, Category.RECYCLABLE, Material.PAPER, false, now.minusSeconds(60)));

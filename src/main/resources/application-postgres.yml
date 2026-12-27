@@ -3,3 +3,7 @@ spring:
     url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:recircle}}
     username: ${DB_USER:recircle}
     password: ${DB_PASSWORD:recircle}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:postgres-upgrade.sql

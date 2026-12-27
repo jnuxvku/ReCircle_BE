@@ -5,7 +5,7 @@ Spring Boot 4.2, Java 21, Gradle, PostgreSQL (H2 for tests and quick starts).
 
 ## Run
 
-Only Java 21 is needed. This uses an in-memory database that is empty after a restart, then filled with sample data:
+Only Java 21 is needed. This uses an in-memory database that is empty after a restart:
 
 ```bash
 ./gradlew bootRun
@@ -33,7 +33,7 @@ Set these as environment variables, or in a `.env` file in this folder (one `NAM
 | `CORS_ORIGINS` | local Vite ports and GitHub Pages | Web origins that may call the API |
 | `AI_SERVER_URL` | empty | Classification server. Empty = sample results |
 | `ORS_API_KEY` | empty | [openrouteservice](https://account.heigit.org) key for routes, and for place search when Photon is down. Empty = the public OSRM demo server for routes, which is for light use only |
-| `DEMO` | `true` | Sample data and `POST /demo/reset` |
+| `DEMO` | `true` | The two shared accounts, `POST /demo/samples` (adds sample posts) and `POST /demo/reset` (deletes everything) |
 
 ## Deploy
 
@@ -47,13 +47,12 @@ Then set the repository variable `VITE_API_URL` in the frontend repository to th
 
 - **There is no login.** `X-Role` picks one of two shared accounts, so anyone can act as either. Replace `CallerResolver` once the login method is decided.
 - `/admin/reviews` is open to everyone for the same reason.
-- `POST /demo/reset` deletes all data. Set `DEMO=false` to remove it. That also stops creating the demo accounts, so the API needs real accounts by then.
+- `POST /demo/reset` deletes all data. Set `DEMO=false` to remove it and `/demo/samples`. That also stops creating the demo accounts, so the API needs real accounts by then.
 - Tables are created by Hibernate (`ddl-auto: update`). Move to Flyway before changing the schema with real data in it.
 
 ## Sample values to replace
 
 - CO₂e factors: `Material.java` (EPA WARM v16 table, Data team)
 - Sorting rules: `src/main/resources/guide-items.json` (Data team)
-- Earlier history on the impact and review screens: `ImpactController`, `ReviewController`
 
 See [docs/API.md](docs/API.md) for the API and [docs/design.md](docs/design.md) for the decisions behind it.

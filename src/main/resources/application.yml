@@ -19,7 +19,7 @@ server:
 recircle:
   # Comma-separated origins that may call the API from a browser
   cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173,https://jnuxvku.github.io}
-  # Sample data on an empty database, and POST /demo/reset
+  # The two shared accounts, POST /demo/samples and POST /demo/reset
   demo: ${DEMO:true}
   # Khoa's classification server. Empty = sample results
   ai-server-url: ${AI_SERVER_URL:}

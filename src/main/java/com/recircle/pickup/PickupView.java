@@ -7,19 +7,19 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/** {@code kg} is the collector's weight; {@code finalKg} and {@code finalCo2} appear after the drop-off. */
+/** {@code collectorPickups} counts the collector's completed pickups. {@code kg} is the collector's weight; {@code finalKg} and {@code finalCo2} appear after the drop-off. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record PickupView(
         String postId, LocalDate date, @JsonFormat(pattern = "HH:mm") LocalTime time, PickupStatus status, String message,
-        String collector, int collectorPickups, int collectorOnTime,
+        String collector, int collectorPickups,
         Double kg, Boolean scaleUsed, Sorted sorted, Instant completedAt, String thanks,
         Double finalKg, Double finalCo2, PostView post) {
 
-    public static PickupView of(Pickup p, PostView post) {
+    public static PickupView of(Pickup p, PostView post, int collectorPickups) {
         if (p == null) return null;
         return new PickupView(
                 p.getPost().getId(), p.getPickupDate(), p.getPickupTime(), p.getStatus(), p.getMessage(),
-                p.getCollector().getName(), p.getCollector().getHistory(), p.getCollector().getOnTimePct(),
+                p.getCollector().getName(), collectorPickups,
                 p.getKg(), p.getKg() == null ? null : p.isScaleUsed(), p.getSorted(), p.getCompletedAt(), p.getThanks(),
                 p.getFinalKg(), p.getFinalCo2(), post);
     }

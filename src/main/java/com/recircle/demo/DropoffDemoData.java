@@ -4,7 +4,7 @@ import com.recircle.dropoff.DropoffRepository;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** No sample drop-offs, but a reset has to remove the ones made during the demo. */
+/** No sample drop-offs, but clearing has to remove the ones made in the app. */
 @Component
 @Order(3)
 class DropoffDemoData implements DemoData {

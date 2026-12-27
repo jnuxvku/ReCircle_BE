@@ -29,15 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Transactional
 class ReviewController {
-    // SAMPLE history, so the numbers match the Figma screen
-    private static final int BASE_PENDING = 21;
-    private static final int BASE_REVIEWED = 312;
-    private static final int BASE_CORRECT = 271;
-
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Item(String id, String titleKey, String photo, int confidence, Category cat, Material material, boolean answered) {}
 
-    record Queue(long pending, long reviewed, int accuracy, List<Item> items) {}
+    /** {@code accuracy} is the share of reviewed results that were right, null before the first review. */
+    record Queue(long pending, long reviewed, Integer accuracy, List<Item> items) {}
 
     record NewReview(@NotNull @Min(0) @Max(100) Integer confidence, String photo) {}
 
@@ -67,9 +63,9 @@ class ReviewController {
         List<Review> pending = reviews.findByAiCorrectIsNullOrderByCreatedAtDesc();
         Map<String, String> photoIds = photos.findRefs(Photo.Kind.REVIEW, pending.stream().map(Review::getId).toList()).stream()
                 .collect(Collectors.toMap(PhotoRepository.Ref::refId, PhotoRepository.Ref::id));
-        long correct = BASE_CORRECT + reviews.countByAiCorrect(true);
-        long reviewed = BASE_REVIEWED + reviews.countByAiCorrect(true) + reviews.countByAiCorrect(false);
-        return new Queue(BASE_PENDING + pending.size(), reviewed, (int) Math.round(100.0 * correct / reviewed),
+        long correct = reviews.countByAiCorrect(true);
+        long reviewed = correct + reviews.countByAiCorrect(false);
+        return new Queue(pending.size(), reviewed, reviewed == 0 ? null : (int) Math.round(100.0 * correct / reviewed),
                 pending.stream().map(r -> new Item(r.getId(), r.getTitleKey(),
                         photoIds.containsKey(r.getId()) ? "/photos/" + photoIds.get(r.getId()) : null,
                         r.getConfidence(), r.getCat(), r.getMaterial(), r.isAnswered())).toList());

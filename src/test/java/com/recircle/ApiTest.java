@@ -13,7 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** Drives the real API on H2, starting every test from fresh sample data. */
+/** Drives the real API on H2, starting every test from fresh samples. */
 @SpringBootTest
 @AutoConfigureMockMvc
 abstract class ApiTest {
@@ -27,6 +27,7 @@ abstract class ApiTest {
     @BeforeEach
     void reset() throws Exception {
         mvc.perform(post("/demo/reset"));
+        mvc.perform(post("/demo/samples"));
     }
 
     ResultActions call(String role, HttpMethod method, String url, String body) throws Exception {

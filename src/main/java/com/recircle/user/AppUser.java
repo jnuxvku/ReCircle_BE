@@ -16,18 +16,13 @@ public class AppUser {
     private String name;
     @Enumerated(EnumType.STRING)
     private Role role;
-    /** Posts shared by a resident, or pickups made by a collector, before this app's own data. */
-    private int history;
-    private int onTimePct;
 
     protected AppUser() {}
 
-    public AppUser(String id, String name, Role role, int history, int onTimePct) {
+    public AppUser(String id, String name, Role role) {
         this.id = id;
         this.name = name;
         this.role = role;
-        this.history = history;
-        this.onTimePct = onTimePct;
     }
 
     public void requireRole(Role needed) {
@@ -43,6 +38,4 @@ public class AppUser {
     public String getId() { return id; }
     public String getName() { return name; }
     public Role getRole() { return role; }
-    public int getHistory() { return history; }
-    public int getOnTimePct() { return onTimePct; }
 }

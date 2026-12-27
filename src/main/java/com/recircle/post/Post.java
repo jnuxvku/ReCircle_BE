@@ -36,8 +36,6 @@ public class Post {
     private int qty;
     private int windowIdx;
     private boolean door;
-    /** Saves that sample posts start with. */
-    private int baseSaves;
     @Enumerated(EnumType.STRING)
     private PostStatus status = PostStatus.POSTED;
     private Instant createdAt;
@@ -65,10 +63,9 @@ public class Post {
 
     public record Place(String area, String address, double lat, double lng) {}
 
-    public Post asSample(String key, int saves) {
+    public Post asSample(String key) {
         this.titleKey = "post." + key + ".title";
         this.descKey = "post." + key + ".desc";
-        this.baseSaves = saves;
         return this;
     }
 
@@ -97,7 +94,6 @@ public class Post {
     public int getQty() { return qty; }
     public int getWindowIdx() { return windowIdx; }
     public boolean isDoor() { return door; }
-    public int getBaseSaves() { return baseSaves; }
     public PostStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
 }
