@@ -1,5 +1,6 @@
 # What each of the model's 265 classes means in Da Nang. DRAFT: the Data team has to confirm the categories.
 # Classes that need the same answer share a line, and their scores are added up.
+# Drink bottle: mean 24.5 g of 59 found on beaches (Smith & Turrell 2021, doi 10.3389/fmars.2021.702570). Can: about 12 to 14 g for 330 to 355 ml. The rest are guesses.
 # category|material|typical kg of one|English|Tiếng Việt|한국어|class numbers (line in the model's classname.txt, from 0)
 food|food|0.3|Leftover food|Thức ăn thừa|남은 음식|0 7 14 19 41 48
 food|food|0.1|Snacks or sweets|Bánh kẹo|과자·간식|1 2 3 13 23 39 43 47
@@ -50,7 +51,7 @@ other|other|0.1|Filter|Bộ lọc|필터|110 230
 recyclable|cardboard|0.2|Box|Hộp|상자|111 182
 recyclable|cardboard|0.4|Cardboard box|Thùng carton|종이상자|198
 recyclable|other|0.05|Shampoo or cosmetics bottle|Chai dầu gội hoặc mỹ phẩm|샴푸·화장품 용기|113 181
-recyclable|alu|0.015|Metal can|Lon kim loại|캔|117
+recyclable|alu|0.013|Metal can|Lon kim loại|캔|117
 recyclable|alu|0.1|Aluminium item|Đồ nhôm|알루미늄 제품|129
 recyclable|other|0.2|Milk powder tin|Lon sữa bột|분유통|140
 recyclable|other|7|Tyre|Lốp xe|타이어|130
@@ -66,7 +67,7 @@ other|other|0.05|Jewellery or accessory|Trang sức hoặc phụ kiện|장신�
 recyclable|other|0.1|Plastic item|Đồ nhựa|플라스틱 제품|168 169 190
 other|other|0.5|Shoes or slippers|Giày hoặc dép|신발·슬리퍼|175 183 184
 recyclable|other|0.4|Binoculars|Ống nhòm|쌍안경|180
-recyclable|pet|0.03|Drink bottle|Chai nước uống|음료수병|192
+recyclable|pet|0.025|Drink bottle|Chai nước uống|음료수병|192
 other|other|0.4|Umbrella|Ô (dù)|우산|195
 other|other|0.7|Pillow|Gối|베개|196
 recyclable|paper|0.1|Paper|Giấy|종이|199

@@ -14,6 +14,15 @@ public final class Numbers {
         return Math.round(n * 100) / 100.0;
     }
 
+    public static double round3(double n) {
+        return Math.round(n * 1000) / 1000.0;
+    }
+
+    /** For totals people read: whole grams below 1 kg, so that one bottle is not shown as 0. */
+    public static double roundKg(double n) {
+        return n < 1 ? round3(n) : round1(n);
+    }
+
     /**
      * The scrap dealer weighs the whole load once. Each pickup gets a share in proportion to
      * its estimate, rounded to 2 decimals. Same rule as splitByEstimate in the frontend.

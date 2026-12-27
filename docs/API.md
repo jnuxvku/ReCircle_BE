@@ -67,13 +67,13 @@ A post has at most one active pickup, so pickups are addressed by post id.
 
 ## Drop-off and impact
 
-`POST /dropoffs` (collector): `{ "scaleKg": 9.2, "postIds": ["p1", "p2"], "receipt": "data:image/..." }`, `receipt` optional
+`POST /dropoffs` (collector): `{ "scaleKg": 9.2, "postIds": ["p1", "p2"], "receipt": "data:image/..." }`, `receipt` optional. Leave out `scaleKg` when nothing was weighed: the estimates are kept and the pickups get `measured: false`
 
 ```json
 { "id": "...", "scaleKg": 9.2, "co2": 11.93, "items": [{ "postId": "p1", "estKg": 0.4, "finalKg": 0.43, "co2": 0.65 }] }
 ```
 
-`GET /impact`: `{ co2, items, kg, points, confirmed, confirmedCo2, weekly[6], byMaterial }`. Counts only weights confirmed at the scrap dealer, so everything starts at 0. `weekly` ends with the current week (Monday to Sunday).
+`GET /impact`: `{ co2, items, kg, points, confirmed, confirmedCo2, weekly[6], byMaterial }`. Every completed pickup counts with its estimated weight until a scale reading replaces it. `confirmed`: all of it was weighed. `confirmedCo2`: the weighed part. `weekly` ends with the current week (Monday to Sunday).
 
 ## Classification
 
