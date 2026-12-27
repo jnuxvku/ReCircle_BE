@@ -53,7 +53,7 @@ public class Pickup {
         this.pickupDate = date;
         this.pickupTime = time;
         this.message = message;
-        this.status = post.isDoor() ? PickupStatus.CONFIRMED : PickupStatus.WAITING;
+        this.status = post.isSample() ? PickupStatus.CONFIRMED : PickupStatus.WAITING;
     }
 
     public void confirm() {

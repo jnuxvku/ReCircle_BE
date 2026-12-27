@@ -78,6 +78,7 @@ public class Post {
         status = to;
     }
 
+    public boolean isSample() { return titleKey != null; }
     public String getId() { return id; }
     public AppUser getGiver() { return giver; }
     public String getTitleKey() { return titleKey; }

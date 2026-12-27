@@ -15,6 +15,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpMethod;
 
 class PickupApiTest extends ApiTest {
@@ -56,15 +58,18 @@ class PickupApiTest extends ApiTest {
         }
     }
 
-    @Test
-    void handOverWaitsForTheGiverAndHidesTheAddressUntilThen() throws Exception {
-        String id = createPost(false);
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void theAddressStaysHiddenUntilTheGiverAccepts(boolean door) throws Exception {
+        String id = createPost(door);
         send(COLLECTOR, "/posts/" + id + "/reserve", AT_18)
                 .andExpect(jsonPath("$.status").value("waiting")).andExpect(jsonPath("$.post.address").doesNotExist());
         send(COLLECTOR, "/pickups/" + id + "/complete", DONE).andExpect(status().isConflict());
         send(COLLECTOR, "/pickups/" + id + "/confirm", null).andExpect(status().isForbidden());
         send(RESIDENT, "/pickups/" + id + "/confirm", null).andExpect(jsonPath("$.status").value("confirmed"));
-        get(COLLECTOR, "/posts/" + id).andExpect(jsonPath("$.address").value("10 Lê Duẩn, Hải Châu"));
+        get(COLLECTOR, "/posts/" + id).andExpect(jsonPath("$.address").value("10 Lê Duẩn, Hải Châu")).andExpect(jsonPath("$.lat").value(16.07134));
+        call(COLLECTOR, HttpMethod.DELETE, "/pickups/" + id, null).andExpect(status().isNoContent());
+        get(COLLECTOR, "/posts/" + id).andExpect(jsonPath("$.address").doesNotExist()).andExpect(jsonPath("$.lat").value(16.071));
     }
 
     @Test

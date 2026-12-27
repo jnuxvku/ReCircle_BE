@@ -33,11 +33,12 @@ Set these as environment variables, or in a `.env` file in this folder (one `NAM
 | `CORS_ORIGINS` | local Vite ports and GitHub Pages | Web origins that may call the API |
 | `AI_SERVER_URL` | empty | Classification server. Empty = sample results |
 | `ORS_API_KEY` | empty | [openrouteservice](https://account.heigit.org) key for routes, and for place search when Photon is down. Empty = the public OSRM demo server for routes, which is for light use only |
-| `DEMO` | `true` | The two shared accounts, `POST /demo/samples` (adds sample posts) and `POST /demo/reset` (deletes everything) |
+| `ADMIN_PASSWORD` | empty | Opens the AI review screen, `/admin` and `/demo`. Empty = nobody can. Use a long one: `/demo/reset` deletes everything |
+| `DEMO` | `true` | `POST /demo/samples` (adds sample posts) and `POST /demo/reset` (deletes all posts and records) |
 
 ## Deploy
 
-`render.yaml` sets up the API and PostgreSQL on [Render](https://render.com): **New > Blueprint**, pick this repository, enter `ORS_API_KEY`. After that every push to `main` deploys.
+`render.yaml` sets up the API and PostgreSQL on [Render](https://render.com): **New > Blueprint**, pick this repository, enter `ORS_API_KEY` and `ADMIN_PASSWORD`. A service that already exists does not ask: add `ADMIN_PASSWORD` under **Environment**. After that every push to `main` deploys.
 
 Free plan: the API sleeps after 15 minutes without requests and takes a minute or more to wake up. The database is deleted after 30 days (plus 14 days to upgrade it).
 
@@ -45,9 +46,9 @@ Then set the repository variable `VITE_API_URL` in the frontend repository to th
 
 ## Before a public launch
 
-- **There is no login.** `X-Role` picks one of two shared accounts, so anyone can act as either. Replace `CallerResolver` once the login method is decided.
-- `/admin/reviews` is open to everyone for the same reason.
-- `POST /demo/reset` deletes all data. Set `DEMO=false` to remove it and `/demo/samples`. That also stops creating the demo accounts, so the API needs real accounts by then.
+- **Accounts are anonymous.** Each device gets one automatically, with a nickname. That protects addresses, but a banned user can come back with a new account, so verify at least the collectors.
+- Nothing limits how many accounts or posts one visitor creates.
+- `POST /demo/reset` deletes all posts and records. Set `DEMO=false` to remove it and `/demo/samples`.
 - Tables are created by Hibernate (`ddl-auto: update`). Move to Flyway before changing the schema with real data in it.
 
 ## Sample values to replace

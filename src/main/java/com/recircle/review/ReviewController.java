@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** DEMO ONLY: /admin has no access control until the login method is decided. */
+/** /admin is behind the admin password, see AdminLock. */
 @RestController
 @Transactional
 class ReviewController {

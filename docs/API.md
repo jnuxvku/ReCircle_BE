@@ -2,16 +2,26 @@
 
 JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` in Da Nang (UTC+7), timestamps are ISO 8601 UTC.
 
-**Role:** send `X-Role: resident` (default) or `X-Role: collector`. Demo only, not a login.
+**Account:** send `Authorization: Bearer <key>` and `X-Role: resident` (default) or `X-Role: collector`. A device has one account per role under the same key. Classification, the guide, places, routes and photos need no account.
+
+| Call | |
+|---|---|
+| `POST /accounts` | `{ "resident": "Green Turtle 27", "collector": "Red Crab 5" }`, returns `{ "key": "7KQ2M-..." }` once. The key is also the recovery code; case and dashes do not matter |
+| `GET /me` | `{ "name": "Green Turtle 27" }` for the role in `X-Role` |
+| `PATCH /me` | `{ "name": "..." }`, up to 24 characters |
+
+**Admin:** `/admin/**` and `/demo/**` also need `X-Admin-Password`, URL-encoded.
 
 **Errors:** `{ "code": "ALREADY_RESERVED", "message": "..." }`. Use `code` in programs.
 
 | Status | Codes |
 |---|---|
 | 400 | `INVALID_REQUEST`, `INVALID_ROLE`, `INVALID_DATE`, `INVALID_PHOTO`, `PHOTO_TOO_LARGE`, `NOT_FOR_PICKUP` |
-| 403 | `WRONG_ROLE`, `NOT_YOURS` |
+| 401 | `NO_ACCOUNT` |
+| 403 | `WRONG_ROLE`, `NOT_YOURS`, `ADMIN_ONLY` (password missing or wrong), `ADMIN_OFF` (none set on the server) |
 | 404 | `NOT_FOUND` |
 | 409 | `ALREADY_RESERVED`, `WRONG_STATUS`, `NOT_PICKED_UP`, `ALREADY_DROPPED_OFF`, `ALREADY_REVIEWED` |
+| 429 | `TOO_MANY_TRIES` (20 wrong admin passwords in a minute) |
 | 502 | `AI_UNAVAILABLE`, `MAP_UNAVAILABLE` |
 
 ## Values
@@ -19,7 +29,7 @@ JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` 
 - `cat`: `recyclable` `food` `other` `hazard`
 - `material`: `pet` `cardboard` `paper` `alu` `food` `other`
 - post `status`: `posted` → `reserved` → `pickedUp` → `recycled`
-- pickup `status`: `waiting` (hand-over, giver must confirm) → `confirmed` → `completed`
+- pickup `status`: `waiting` (the giver must accept) → `confirmed` → `completed`
 - `windowIdx`: `0` today–Sat 17:00–20:00, `1` tomorrow 08:00–11:00, `2` weekend
 
 ## Posts
@@ -39,7 +49,7 @@ JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` 
   "lat": 16.0713, "lng": 108.215, "photos": ["data:image/jpeg;base64,..."] }
 ```
 
-`photos`: up to 5, JPEG, PNG or WebP, 2 MB each. A post in a response also has `giver`, `giverShares`, `owner` (`me` | `other`), `distM`, `saves`, `saved`, `createdAt`, `status`. `giverShares` is how many posts the giver has made, `pickup.collectorPickups` how many pickups the collector has completed. `address` and `pickup` are present only for the giver and the collector (address: once confirmed).
+`photos`: up to 5, JPEG, PNG or WebP, 2 MB each. A post in a response also has `giver`, `giverShares`, `owner` (`me` | `other`), `distM`, `saves`, `saved`, `createdAt`, `status`. `giverShares` is how many posts the giver has made, `pickup.collectorPickups` how many pickups the collector has completed. `address` and `pickup` are present only for the giver and the collector (address: once the giver accepted).
 
 ## Pickups
 
@@ -49,7 +59,7 @@ A post has at most one active pickup, so pickups are addressed by post id.
 |---|---|---|
 | `GET /pickups` | collector | |
 | `POST /posts/{id}/reserve` | collector | `{ "date": "2026-12-24", "time": "18:00", "message": "..." }`. `date` defaults to today |
-| `POST /pickups/{postId}/confirm` | giver | |
+| `POST /pickups/{postId}/confirm` | giver | Accepts the collector, who then sees the address |
 | `PATCH /pickups/{postId}` | giver or collector | `{ "time": "18:30", "date": "..." }`, `date` optional |
 | `DELETE /pickups/{postId}` | giver or collector | 204, the post is free again |
 | `POST /pickups/{postId}/complete` | collector | `{ "kg": 0.4, "scaleUsed": false, "sorted": "yes\|partly\|no", "photos": [] }` |
@@ -104,9 +114,9 @@ A post has at most one active pickup, so pickups are addressed by post id.
 
 ## Demo
 
-Only with `DEMO=true`. Both act on everyone's data and return 204.
+Only with `DEMO=true` and the admin password. Both act on everyone's data and return 204.
 
 | Call | |
 |---|---|
-| `POST /demo/reset` | Deletes everything. Only the two shared accounts stay |
-| `POST /demo/samples` | Adds 5 sample posts and 3 reviews. Does nothing if they are already there |
+| `POST /demo/reset` | Deletes all posts, pickups, drop-offs and reviews. Accounts stay |
+| `POST /demo/samples` | Adds 5 sample posts and 3 reviews. Two of the posts and one pickup belong to the caller. Does nothing if they are already there |
