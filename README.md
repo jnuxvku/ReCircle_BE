@@ -69,4 +69,4 @@ Credits: training code and class list from [lizuju/garbage265](https://github.co
 - Sorting rules: `src/main/resources/guide-items.json` (Data team)
 - Category, typical weight and names of what the AI recognises: `src/main/resources/ai/items.csv`. A draft, to be confirmed by the Data team
 
-See [docs/API.md](docs/API.md) for the API and [docs/design.md](docs/design.md) for the decisions behind it.
+See [docs/API.md](docs/API.md) for the API and [docs/design.md](docs/design.md) for the decisions behind it. [docs/weight-and-co2.md](docs/weight-and-co2.md) ([한국어](docs/weight-and-co2.ko.md)) explains the weight estimates and CO₂e factors.
