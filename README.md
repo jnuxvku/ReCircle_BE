@@ -38,7 +38,9 @@ Set these as environment variables, or in a `.env` file in this folder (one `NAM
 
 ## Deploy
 
-`render.yaml` sets up the API and PostgreSQL on [Render](https://render.com): **New > Blueprint**, pick this repository, enter `ORS_API_KEY` and `ADMIN_PASSWORD`. A service that already exists does not ask: add `ADMIN_PASSWORD` under **Environment**. After that every push to `main` deploys.
+`render.yaml` sets up the API and PostgreSQL on [Render](https://render.com): **New > Blueprint**, pick this repository, enter `ORS_API_KEY` and `ADMIN_PASSWORD`. A service that already exists does not ask: add `ADMIN_PASSWORD` under **Environment**.
+
+Every push to `main` runs the tests on GitHub Actions and, if they pass, deploys to Render (`.github/workflows/ci.yml`). This needs the repository secret `RENDER_DEPLOY_HOOK_URL`: copy it from the service's **Settings > Deploy Hook** on Render. Anyone with that address can start a deploy, so keep it secret.
 
 Free plan: the API sleeps after 15 minutes without requests and takes a minute or more to wake up. The database is deleted after 30 days (plus 14 days to upgrade it).
 
