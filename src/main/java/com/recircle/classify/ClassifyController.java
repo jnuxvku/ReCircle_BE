@@ -1,8 +1,6 @@
 package com.recircle.classify;
 
 import com.recircle.common.ApiException;
-import com.recircle.post.Category;
-import com.recircle.post.Material;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -29,8 +27,10 @@ class ClassifyController {
     record Body(@Size(max = 3_000_000) String image, @Pattern(regexp = "ok|unsure|rejected") String hint) {}
 
     private final RestClient ai;
+    private final PhotoClassifier model;
 
-    ClassifyController(@Value("${recircle.ai-server-url}") String url) {
+    ClassifyController(@Value("${recircle.ai-server-url}") String url, PhotoClassifier model) {
+        this.model = model;
         this.ai = url.isBlank() ? null : client(url);
     }
 
@@ -45,7 +45,8 @@ class ClassifyController {
     @PostMapping("/classify")
     Classification classify(@Valid @RequestBody Body body) {
         // Without a photo there is nothing to classify: the demo shutter always gets a sample
-        if (ai == null || body.image() == null) return sample(body.hint());
+        if (body.image() == null) return sample(body.hint());
+        if (ai == null) return model.classify(body.image());
         try {
             Classification result = ai.post().uri("/classify").contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of("image", body.image())).retrieve().body(Classification.class);
@@ -59,9 +60,9 @@ class ClassifyController {
 
     private static Classification sample(String hint) {
         return switch (hint == null ? "ok" : hint) {
-            case "unsure" -> new Classification("unsure", null, null, null, null, 52, null, null, null);
-            case "rejected" -> new Classification("rejected", null, null, null, null, 91, null, null, "hazard");
-            default -> new Classification("ok", Category.RECYCLABLE, Material.PET, 0.4, 12, 94, "result.item", null, null);
+            case "unsure" -> Classification.sampleUnsure();
+            case "rejected" -> Classification.sampleRejected();
+            default -> Classification.sampleOk();
         };
     }
 }

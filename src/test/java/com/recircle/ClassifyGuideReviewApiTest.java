@@ -10,11 +10,23 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ClassifyGuideReviewApiTest extends ApiTest {
     @Test
-    void givesSampleResultsWithoutAnAiServer() throws Exception {
+    void givesSampleResultsWithoutAPhoto() throws Exception {
         send(RESIDENT, "/classify", "{\"image\":null}").andExpect(jsonPath("$.status").value("ok"))
                 .andExpect(jsonPath("$.cat").value("recyclable")).andExpect(jsonPath("$.itemKey").value("result.item"));
         send(RESIDENT, "/classify", "{\"hint\":\"unsure\"}").andExpect(jsonPath("$.confidence").value(52));
         send(RESIDENT, "/classify", "{\"hint\":\"rejected\"}").andExpect(jsonPath("$.reason").value("hazard"));
+    }
+
+    @Test
+    void classifiesAPhotoWithTheBuiltInModel() throws Exception {
+        var photo = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(320, 240, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpeg", photo);
+        String image = "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(photo.toByteArray());
+        send(RESIDENT, "/classify", "{\"image\":\"" + image + "\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.itemKey").doesNotExist()).andExpect(jsonPath("$.guesses", hasSize(3)))
+                .andExpect(jsonPath("$.guesses[0].names.ko").isNotEmpty()).andExpect(jsonPath("$.guesses[0].cat").isNotEmpty());
+        send(RESIDENT, "/classify", "{\"image\":\"" + PNG + "\"}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_PHOTO"));
     }
 
     @ParameterizedTest

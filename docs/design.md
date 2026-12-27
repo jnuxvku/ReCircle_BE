@@ -19,7 +19,7 @@ photo → AI result → post → reservation → pickup → scrap dealer → con
 - **Admin** calls need one team password (`ADMIN_PASSWORD`). Without it they are closed.
 - **Address:** only the giver and the collector whose pickup the giver accepted get it. Everyone else gets coordinates rounded to about 110 m. `PostViews` decides this for every endpoint.
 - **Weights:** the scale reading is split by each pickup's weight. Final weight and CO₂e are stored at the drop-off and never recalculated.
-- **AI:** the app always calls this server, which forwards the photo to `AI_SERVER_URL`.
+- **AI:** the app always calls this server, which runs the model itself: one service to deploy and wake up. `AI_SERVER_URL` moves it to another server if it outgrows this one.
 
 ## Not included
 

@@ -23,7 +23,7 @@ recircle:
   demo: ${DEMO:true}
   # Opens /admin and /demo. Empty = nobody can
   admin-password: ${ADMIN_PASSWORD:}
-  # Khoa's classification server. Empty = sample results
+  # A separate classification server to use instead of the built-in model. Empty = built in
   ai-server-url: ${AI_SERVER_URL:}
   maps:
     # openrouteservice key (account.heigit.org). For routes, and for search when Photon is down.

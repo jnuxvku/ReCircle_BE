@@ -1,0 +1,104 @@
+# What each of the model's 265 classes means in Da Nang. DRAFT: the Data team has to confirm the categories.
+# Classes that need the same answer share a line, and their scores are added up.
+# category|material|typical kg of one|English|Tiếng Việt|한국어|class numbers (line in the model's classname.txt, from 0)
+food|food|0.3|Leftover food|Thức ăn thừa|남은 음식|0 7 14 19 41 48
+food|food|0.1|Snacks or sweets|Bánh kẹo|과자·간식|1 2 3 13 23 39 43 47
+food|food|0.3|Fruit|Trái cây|과일|4 5 8 11 26 28 37 42 49
+food|food|0.2|Fruit peel|Vỏ trái cây|과일 껍질|25
+food|food|0.3|Vegetables|Rau củ|채소|6 15 16 18 36 38 40 45 46 50
+food|food|0.2|Tofu|Đậu phụ|두부|17
+food|food|0.1|Tea leaves or coffee grounds|Bã trà hoặc cà phê|찻잎·커피 찌꺼기|9 34
+food|food|0.2|Meat or sausage|Thịt hoặc xúc xích|고기·소시지|10 29 30 35 44
+food|food|0.06|Egg or eggshell|Trứng hoặc vỏ trứng|달걀·달걀 껍데기|12
+food|food|0.3|Sugarcane|Mía|사탕수수|20
+food|food|0.1|Fish bones|Xương cá|생선 뼈|51
+other|other|0.3|Animal bones|Xương động vật|동물 뼈|21
+food|food|0.1|Nuts or seeds|Các loại hạt|견과류·씨앗|22 27 31
+other|other|0.1|Hard shells|Vỏ cứng|딱딱한 껍데기|24 225
+other|other|0.2|Lobster or crab shells|Vỏ tôm hùm hoặc cua|바닷가재·게 껍데기|220
+other|other|0.02|Straw-fibre cup or bowl|Cốc hoặc bát sợi rơm|짚 섬유 컵·그릇|32 33
+recyclable|other|0.5|Bag or suitcase|Túi xách hoặc vali|가방·여행 가방|52 125
+recyclable|other|0.3|Metal flask|Bình giữ nhiệt|보온병|53 153
+recyclable|cardboard|0.05|Cardboard tube|Lõi giấy|종이 심|54
+recyclable|other|0.4|Glass bottle or jar|Chai hoặc lọ thủy tinh|유리병|55 56 98 119
+recyclable|other|0.3|Glassware|Đồ thủy tinh|유리 제품|57 58 59 104 186 193
+recyclable|other|0.4|Metal item|Đồ kim loại|금속 제품|60 75 99 100 118 127 143 149 174 188
+recyclable|other|0.3|Clothes or fabric|Quần áo hoặc vải|옷·천|61 103 123 131 150 172 176 189
+other|other|0.2|Place mat or cushion|Tấm lót hoặc nệm|매트·방석|62 96
+recyclable|other|0.05|Cutlery|Dao, thìa, nĩa|수저·식기|63
+recyclable|other|0.1|Cable or plug|Dây điện hoặc phích cắm|전선·플러그|64 65 69
+recyclable|other|0.05|Ruler|Thước kẻ|자|66
+hazard|other|0.3|Power bank|Sạc dự phòng|보조 배터리|67
+recyclable|other|0.1|Charger|Củ sạc|충전기|68
+recyclable|other|0.3|Small electronics|Thiết bị điện tử nhỏ|소형 전자제품|70 71 86 87 90 91 95 101 102 114 115 116 128 141 159 160 161 162 165 173 179 187 191
+other|other|0.05|Magnet|Nam châm|자석|72
+other|other|0.5|Wooden item|Đồ gỗ|나무 제품|73 134 135 136 137 138 139
+recyclable|other|0.05|Rope or strapping|Dây buộc|끈|74 142
+recyclable|other|3|Household appliance|Đồ điện gia dụng|가전제품|76 85 88 89 92 93 94 121 122 152 155 170 171
+recyclable|other|12|Bicycle|Xe đạp|자전거|77
+recyclable|paper|0.05|Paper bag or envelope|Túi giấy hoặc phong bì|종이봉투|78 106 124 185
+recyclable|other|0.1|Knife (wrap the blade)|Dao (bọc lưỡi dao)|칼(날을 감싸 주세요)|79
+recyclable|other|0.3|Toy or sports item|Đồ chơi hoặc đồ thể thao|장난감·운동용품|80 112 147 148 177 194
+other|other|0.01|Ticket or card|Vé hoặc thẻ|표·카드|81 83 120 204 211 222
+other|other|0.3|Lampshade|Chao đèn|전등갓|82
+other|other|5|Furniture|Đồ nội thất|가구|84 156 200
+recyclable|paper|0.01|Tags or playing cards|Nhãn mác hoặc bài giấy|종이 태그·트럼프 카드|97 197
+recyclable|other|0.02|Lid or cap|Nắp|뚜껑|105
+recyclable|other|0.8|Pot or pan|Nồi hoặc chảo|냄비·프라이팬|107 108 167
+recyclable|other|0.02|Clean plastic cup|Cốc nhựa sạch|깨끗한 플라스틱 컵|109 126
+other|other|0.1|Filter|Bộ lọc|필터|110 230
+recyclable|cardboard|0.2|Box|Hộp|상자|111 182
+recyclable|cardboard|0.4|Cardboard box|Thùng carton|종이상자|198
+recyclable|other|0.05|Shampoo or cosmetics bottle|Chai dầu gội hoặc mỹ phẩm|샴푸·화장품 용기|113 181
+recyclable|alu|0.015|Metal can|Lon kim loại|캔|117
+recyclable|alu|0.1|Aluminium item|Đồ nhôm|알루미늄 제품|129
+recyclable|other|0.2|Milk powder tin|Lon sữa bột|분유통|140
+recyclable|other|7|Tyre|Lốp xe|타이어|130
+hazard|other|3|Fire extinguisher|Bình chữa cháy|소화기|132
+recyclable|other|0.2|Kitchen mould|Khuôn|틀|133
+other|other|0.05|Heat pack|Miếng dán giữ nhiệt|핫팩|144
+recyclable|other|0.3|Plate, bowl or cup|Đĩa, bát hoặc cốc|접시·그릇·컵|145 166 178
+other|other|0.1|Foam|Xốp|스티로폼|146
+hazard|other|12|Gas cylinder|Bình gas|가스통|151
+recyclable|paper|0.3|Book or calendar|Sách hoặc lịch|책·달력|154 164
+recyclable|other|0.1|Cooking oil bottle|Chai dầu ăn|식용유통|157
+other|other|0.05|Jewellery or accessory|Trang sức hoặc phụ kiện|장신구|158 163
+recyclable|other|0.1|Plastic item|Đồ nhựa|플라스틱 제품|168 169 190
+other|other|0.5|Shoes or slippers|Giày hoặc dép|신발·슬리퍼|175 183 184
+recyclable|other|0.4|Binoculars|Ống nhòm|쌍안경|180
+recyclable|pet|0.03|Drink bottle|Chai nước uống|음료수병|192
+other|other|0.4|Umbrella|Ô (dù)|우산|195
+other|other|0.7|Pillow|Gối|베개|196
+recyclable|paper|0.1|Paper|Giấy|종이|199
+other|other|0.05|Scouring pad or cloth|Miếng cọ rửa hoặc khăn lau|수세미·행주|201 213 217 219 244
+other|other|0.02|Pen or correction tape|Bút hoặc băng xóa|펜·수정 테이프|202 238
+other|other|0.01|Sticky notes|Giấy ghi chú|포스트잇|203
+other|other|0.03|Takeaway food box|Hộp đựng thức ăn|배달 음식 용기|205
+other|paper|0.05|Used tissues|Khăn giấy đã dùng|쓴 휴지|206 235 239
+other|other|0.1|Household odds and ends|Đồ gia dụng lặt vặt|잡동사니|207 208 210 226 243
+other|other|0.3|Broken ceramics (wrap it)|Gốm sứ vỡ (gói lại)|깨진 도자기(감싸 주세요)|209 234 250
+other|other|0.05|Moisture absorber|Gói hút ẩm|제습제|212 223 224
+other|other|0.05|Rubber gloves|Găng tay cao su|고무장갑|214
+other|other|0.01|Bamboo skewers, chopsticks or toothpicks|Que tre, đũa hoặc tăm|꼬치·나무젓가락·이쑤시개|215 240 248
+other|other|0.01|Plaster or cotton|Băng cá nhân hoặc bông|반창고·솜·면봉|216 229 247
+hazard|other|0.02|Lighter|Bật lửa|라이터|218
+other|other|0.1|Mosquito repeller|Máy đuổi muỗi|전자 모기향|221
+other|other|0.05|Sticky tape|Băng dính|테이프|227
+other|other|0.02|Glue packaging|Vỏ keo dán|풀 포장재|228
+other|other|0.01|Face mask|Khẩu trang|마스크|231
+recyclable|other|0.2|Towel|Khăn tắm|수건|232
+other|other|0.02|Disposable cup|Cốc dùng một lần|일회용 컵|233 246
+recyclable|other|0.01|Plastic bag|Túi nilon|비닐봉지|236
+other|other|0.01|Pins or paper clips|Đinh ghim hoặc kẹp giấy|압정·클립|237 249
+other|other|0.02|Toothbrush|Bàn chải đánh răng|칫솔|241
+other|other|0.01|Cigarette butts|Đầu lọc thuốc lá|담배꽁초|242
+other|other|0.02|Pregnancy test|Que thử thai|임신 테스트기|245
+hazard|other|0.1|Light bulb|Bóng đèn|전구|251
+hazard|other|0.02|Batteries|Pin|건전지|252 253 255
+hazard|other|10|Car or scooter battery|Ắc quy|차량용 배터리|258
+hazard|other|0.05|Glue|Keo dán|접착제|254
+hazard|other|0.3|Insect spray|Thuốc diệt côn trùng|살충제|256
+hazard|other|0.05|Thermometer|Nhiệt kế|온도계|257
+hazard|other|0.5|Blood pressure monitor|Máy đo huyết áp|혈압계|259
+hazard|other|0.05|Medicine or its packaging|Thuốc hoặc vỏ thuốc|약·약 포장|260 261 262 263
+hazard|other|0.05|Nail polish|Sơn móng tay|매니큐어|264

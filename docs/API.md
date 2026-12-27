@@ -79,15 +79,17 @@ A post has at most one active pickup, so pickups are addressed by post id.
 
 `POST /classify`: `{ "image": "data:image/...", "hint": "ok|unsure|rejected" }`. `hint` only picks a sample result.
 
-**For the AI server (Khoa):** with `AI_SERVER_URL` set, this server sends `POST {AI_SERVER_URL}/classify` with `{ "image": "data:image/..." }` and expects one of these within 20 seconds:
+With a photo, the built-in model answers. JPEG or PNG, up to 4 megapixels, otherwise `400 INVALID_PHOTO`. Without a photo the result is a sample, with `itemKey` in place of `names`.
 
 ```json
-{ "status": "ok", "cat": "recyclable", "material": "pet", "kg": 0.4, "qty": 12, "confidence": 94, "item": "PET bottle" }
-{ "status": "unsure", "confidence": 52 }
-{ "status": "rejected", "reason": "hazard" }
+{ "status": "ok", "cat": "recyclable", "material": "pet", "kg": 0.03, "qty": 1, "confidence": 94, "item": "Drink bottle", "names": { "en": "Drink bottle", "vi": "Chai nước uống", "ko": "음료수병" }, "guesses": [] }
+{ "status": "unsure", "confidence": 52, "guesses": [] }
+{ "status": "rejected", "reason": "hazard", "confidence": 80, "item": "Batteries", "names": {}, "guesses": [] }
 ```
 
-`reason` is `hazard` or `not-recyclable`; `confidence` is 0–100; `qty` and `item` are optional. Anything else becomes `502 AI_UNAVAILABLE`.
+`guesses` holds the 3 most likely items, best first: `{ "cat", "material", "kg", "confidence", "names" }`. `kg` is the typical weight of one item.
+
+With `AI_SERVER_URL` set, this server sends `POST {AI_SERVER_URL}/classify` with `{ "image": "data:image/..." }` instead and passes the answer on. It must have the same form within 20 seconds; `qty`, `item`, `names` and `guesses` are optional, `reason` is `hazard` or `not-recyclable`. Anything else becomes `502 AI_UNAVAILABLE`.
 
 ## Places and routes
 
