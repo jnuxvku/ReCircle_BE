@@ -39,7 +39,7 @@ JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` 
   "lat": 16.0713, "lng": 108.215, "photos": ["data:image/jpeg;base64,..."] }
 ```
 
-`photos`: up to 5, JPEG, PNG or WebP, 2 MB each. A post in a response also has `giver`, `giverShares`, `owner` (`me` | `other`), `distM`, `saves`, `saved`, `createdAt`, `status`. `address` and `pickup` are present only for the giver and the collector (address: once confirmed).
+`photos`: up to 5, JPEG, PNG or WebP, 2 MB each. A post in a response also has `giver`, `giverShares`, `owner` (`me` | `other`), `distM`, `saves`, `saved`, `createdAt`, `status`. `giverShares` is how many posts the giver has made, `pickup.collectorPickups` how many pickups the collector has completed. `address` and `pickup` are present only for the giver and the collector (address: once confirmed).
 
 ## Pickups
 
@@ -63,7 +63,7 @@ A post has at most one active pickup, so pickups are addressed by post id.
 { "id": "...", "scaleKg": 9.2, "co2": 11.93, "items": [{ "postId": "p1", "estKg": 0.4, "finalKg": 0.43, "co2": 0.65 }] }
 ```
 
-`GET /impact`: `{ co2, items, kg, points, confirmed, confirmedCo2, weekly[6], byMaterial }`. Counts only weights confirmed at the scrap dealer.
+`GET /impact`: `{ co2, items, kg, points, confirmed, confirmedCo2, weekly[6], byMaterial }`. Counts only weights confirmed at the scrap dealer, so everything starts at 0. `weekly` ends with the current week (Monday to Sunday).
 
 ## Classification
 
@@ -100,4 +100,13 @@ A post has at most one active pickup, so pickups are addressed by post id.
 | `GET /admin/reviews` | `{ pending, reviewed, accuracy, items[] }` |
 | `POST /admin/reviews/{id}` | `{ "correct": false, "label": "other" }`, returns the updated queue |
 
-`POST /demo/reset` (only with `DEMO=true`) deletes everything and restores the sample data.
+`accuracy` is the percentage of reviewed results that were right, `null` before the first review.
+
+## Demo
+
+Only with `DEMO=true`. Both act on everyone's data and return 204.
+
+| Call | |
+|---|---|
+| `POST /demo/reset` | Deletes everything. Only the two shared accounts stay |
+| `POST /demo/samples` | Adds 5 sample posts and 3 reviews. Does nothing if they are already there |

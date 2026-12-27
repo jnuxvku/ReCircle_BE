@@ -1,5 +1,6 @@
 package com.recircle;
 
+import static org.hamcrest.Matchers.contains;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,18 +33,18 @@ class DropoffApiTest extends ApiTest {
 
     @Test
     void confirmedImpactStaysTheSameWhenNewPickupsStart() throws Exception {
-        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(18.4)).andExpect(jsonPath("$.confirmed").value(false));
+        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(0.0)).andExpect(jsonPath("$.confirmed").value(false));
         pickUp("p1", 2);
-        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(18.4));
+        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(0.0));
         send(COLLECTOR, "/dropoffs", "{\"scaleKg\":2,\"postIds\":[\"p1\"]}").andExpect(status().isCreated());
         for (String role : List.of(RESIDENT, COLLECTOR)) {
-            get(role, "/impact").andExpect(jsonPath("$.co2").value(21.4)).andExpect(jsonPath("$.items").value(33))
-                    .andExpect(jsonPath("$.points").value(372)).andExpect(jsonPath("$.confirmed").value(true))
-                    .andExpect(jsonPath("$.byMaterial.pet").value(14.1));
+            get(role, "/impact").andExpect(jsonPath("$.co2").value(3.0)).andExpect(jsonPath("$.items").value(1))
+                    .andExpect(jsonPath("$.points").value(12)).andExpect(jsonPath("$.confirmed").value(true))
+                    .andExpect(jsonPath("$.byMaterial.pet").value(2.0)).andExpect(jsonPath("$.weekly", contains(0.0, 0.0, 0.0, 0.0, 0.0, 2.0)));
         }
         reserve("p3");
         pickUp("p3", 5);
-        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(21.4)).andExpect(jsonPath("$.confirmed").value(false));
+        get(COLLECTOR, "/impact").andExpect(jsonPath("$.co2").value(3.0)).andExpect(jsonPath("$.confirmed").value(false));
     }
 
     @Test

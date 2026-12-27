@@ -32,12 +32,12 @@ class ClassifyGuideReviewApiTest extends ApiTest {
 
     @Test
     void reviewDecisionsAreKept() throws Exception {
-        get(RESIDENT, "/admin/reviews").andExpect(jsonPath("$.pending").value(24)).andExpect(jsonPath("$.accuracy").value(87));
+        get(RESIDENT, "/admin/reviews").andExpect(jsonPath("$.pending").value(3)).andExpect(jsonPath("$.accuracy").isEmpty());
         send(RESIDENT, "/admin/reviews/r2", "{\"correct\":false,\"label\":\"other\"}")
-                .andExpect(jsonPath("$.pending").value(23)).andExpect(jsonPath("$.reviewed").value(313));
+                .andExpect(jsonPath("$.pending").value(2)).andExpect(jsonPath("$.reviewed").value(1)).andExpect(jsonPath("$.accuracy").value(0));
         get(RESIDENT, "/admin/reviews").andExpect(jsonPath("$.items", hasSize(2)));
         send(RESIDENT, "/admin/reviews/r2", "{\"correct\":true}").andExpect(status().isConflict());
         send(RESIDENT, "/reviews", "{\"confidence\":52,\"photo\":\"" + PNG + "\"}").andExpect(status().isCreated());
-        get(RESIDENT, "/admin/reviews").andExpect(jsonPath("$.pending").value(24)).andExpect(jsonPath("$.items[0].photo").isNotEmpty());
+        get(RESIDENT, "/admin/reviews").andExpect(jsonPath("$.pending").value(3)).andExpect(jsonPath("$.items[0].photo").isNotEmpty());
     }
 }

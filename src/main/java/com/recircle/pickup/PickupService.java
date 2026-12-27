@@ -47,7 +47,8 @@ public class PickupService {
         List<Pickup> mine = pickups.findByCollectorIdAndStatusNotOrderByPickupDateAscPickupTimeAsc(caller.getId(), PickupStatus.CANCELLED);
         Map<String, PostView> byId = views.all(mine.stream().map(Pickup::getPost).toList(), caller, PostViews.DEFAULT_LAT, PostViews.DEFAULT_LNG)
                 .stream().collect(Collectors.toMap(PostView::id, Function.identity()));
-        return mine.stream().map(p -> PickupView.of(p, byId.get(p.getPost().getId()))).toList();
+        int completed = completedBy(caller);
+        return mine.stream().map(p -> PickupView.of(p, byId.get(p.getPost().getId()), completed)).toList();
     }
 
     public PickupView reserve(String postId, LocalDate date, LocalTime time, String message, AppUser caller) {
@@ -106,7 +107,11 @@ public class PickupService {
 
     private PickupView view(Pickup pickup, AppUser caller) {
         pickups.flush();
-        return PickupView.of(pickup, views.one(pickup.getPost(), caller));
+        return PickupView.of(pickup, views.one(pickup.getPost(), caller), completedBy(pickup.getCollector()));
+    }
+
+    private int completedBy(AppUser collector) {
+        return pickups.countByCollectorIdAndStatus(collector.getId(), PickupStatus.COMPLETED);
     }
 
     private Post lock(String postId) {

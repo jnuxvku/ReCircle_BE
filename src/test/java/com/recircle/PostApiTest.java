@@ -39,10 +39,10 @@ class PostApiTest extends ApiTest {
 
     @Test
     void savingTwiceCountsOnce() throws Exception {
-        send(COLLECTOR, "/posts/p2/favorite", null).andExpect(jsonPath("$.saves").value(8)).andExpect(jsonPath("$.saved").value(true));
-        send(COLLECTOR, "/posts/p2/favorite", null).andExpect(jsonPath("$.saves").value(8));
+        send(COLLECTOR, "/posts/p2/favorite", null).andExpect(jsonPath("$.saves").value(1)).andExpect(jsonPath("$.saved").value(true));
+        send(COLLECTOR, "/posts/p2/favorite", null).andExpect(jsonPath("$.saves").value(1));
         get(RESIDENT, "/posts/p2").andExpect(jsonPath("$.saved").value(false));
-        call(COLLECTOR, HttpMethod.DELETE, "/posts/p2/favorite", null).andExpect(jsonPath("$.saves").value(7));
+        call(COLLECTOR, HttpMethod.DELETE, "/posts/p2/favorite", null).andExpect(jsonPath("$.saves").value(0));
     }
 
     @Test
