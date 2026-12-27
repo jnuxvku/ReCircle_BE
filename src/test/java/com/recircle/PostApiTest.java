@@ -26,6 +26,18 @@ class PostApiTest extends ApiTest {
     }
 
     @Test
+    void aTitleFromTheAiComesInEveryLanguage() throws Exception {
+        String body = """
+                {"title":"%s","cat":"recyclable","material":"other","kg":0.1,"qty":1,"windowIdx":0,"door":true,
+                 "area":"Hải Châu","address":"10 Lê Duẩn","lat":16.07,"lng":108.22,"photos":[]}""";
+        send(RESIDENT, "/posts", body.formatted("플라스틱 제품")).andExpect(status().isCreated());
+        get(COLLECTOR, "/posts").andExpect(jsonPath("$[0].title").value("플라스틱 제품"))
+                .andExpect(jsonPath("$[0].titleNames.vi").value("Đồ nhựa")).andExpect(jsonPath("$[0].titleNames.en").value("Plastic item"));
+        send(RESIDENT, "/posts", body.formatted("우리집 플라스틱 제품")).andExpect(status().isCreated());
+        get(COLLECTOR, "/posts").andExpect(jsonPath("$[0].titleNames").doesNotExist());
+    }
+
+    @Test
     void onlyTheGiverSeesTheExactAddressBeforeAReservation() throws Exception {
         String id = createPost(true);
         get(RESIDENT, "/posts/" + id).andExpect(jsonPath("$.address").value("10 Lê Duẩn, Hải Châu")).andExpect(jsonPath("$.lat").value(16.07134));
