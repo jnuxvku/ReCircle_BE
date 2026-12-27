@@ -1,5 +1,6 @@
 package com.recircle.post;
 
+import com.recircle.classify.ItemNames;
 import com.recircle.common.Numbers;
 import com.recircle.pickup.Pickup;
 import com.recircle.pickup.PickupRepository;
@@ -23,12 +24,14 @@ public class PostViews {
     private final PhotoRepository photos;
     private final PickupRepository pickups;
     private final PostRepository posts;
+    private final ItemNames itemNames;
 
-    PostViews(FavoriteRepository favorites, PhotoRepository photos, PickupRepository pickups, PostRepository posts) {
+    PostViews(FavoriteRepository favorites, PhotoRepository photos, PickupRepository pickups, PostRepository posts, ItemNames itemNames) {
         this.favorites = favorites;
         this.photos = photos;
         this.pickups = pickups;
         this.posts = posts;
+        this.itemNames = itemNames;
     }
 
     public PostView one(Post post, AppUser caller) {
@@ -59,7 +62,7 @@ public class PostViews {
         boolean collecting = pickup != null && pickup.getCollector().is(caller);
         boolean exact = mine || (collecting && pickup.getStatus() != PickupStatus.WAITING);
         return new PostView(
-                p.getId(), p.getTitleKey(), p.getTitle(), p.getDescKey(), p.getDescription(),
+                p.getId(), p.getTitleKey(), p.getTitle(), itemNames.of(p.getTitle()), p.getDescKey(), p.getDescription(),
                 p.getArea(), exact ? p.getAddress() : null,
                 exact ? p.getLat() : approximate(p.getLat()), exact ? p.getLng() : approximate(p.getLng()),
                 Numbers.distanceM(lat, lng, approximate(p.getLat()), approximate(p.getLng())),

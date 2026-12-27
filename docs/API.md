@@ -49,7 +49,7 @@ JSON in and out. Weights are kilograms, days are `YYYY-MM-DD` and times `HH:mm` 
   "lat": 16.0713, "lng": 108.215, "photos": ["data:image/jpeg;base64,..."] }
 ```
 
-`photos`: up to 5, JPEG, PNG or WebP, 2 MB each. A post in a response also has `giver`, `giverShares`, `owner` (`me` | `other`), `distM`, `saves`, `saved`, `createdAt`, `status`. `giverShares` is how many posts the giver has made, `pickup.collectorPickups` how many pickups the collector has completed. `address` and `pickup` are present only for the giver and the collector (address: once the giver accepted).
+`photos`: up to 5, JPEG, PNG or WebP, 2 MB each. A post in a response also has `giver`, `giverShares`, `owner` (`me` | `other`), `distM`, `saves`, `saved`, `createdAt`, `status`. `titleNames` (`en`, `vi`, `ko`) is there when the title is still a name the AI gives, so it can be shown in the reader's language. `giverShares` is how many posts the giver has made, `pickup.collectorPickups` how many pickups the collector has completed. `address` and `pickup` are present only for the giver and the collector (address: once the giver accepted).
 
 ## Pickups
 
