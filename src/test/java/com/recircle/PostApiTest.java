@@ -26,6 +26,18 @@ class PostApiTest extends ApiTest {
     }
 
     @Test
+    void theGiverChoosesThePickupHours() throws Exception {
+        String body = newPost("Bottles", true, "[]").replace("\"windowIdx\":1", "\"windowIdx\":0,%s");
+        String id = read(send(RESIDENT, "/posts", body.formatted("\"windowFrom\":\"09:30\",\"windowTo\":\"21:00\""))
+                .andExpect(status().isCreated()), "$.id");
+        get(COLLECTOR, "/posts/" + id).andExpect(jsonPath("$.windowFrom").value("09:30")).andExpect(jsonPath("$.windowTo").value("21:00"));
+        for (String bad : new String[] {"\"windowFrom\":\"09:30\"", "\"windowFrom\":\"21:00\",\"windowTo\":\"09:30\"", "\"windowFrom\":\"09:30\",\"windowTo\":\"09:30\""}) {
+            send(RESIDENT, "/posts", body.formatted(bad)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_WINDOW"));
+        }
+        get(COLLECTOR, "/posts/p2").andExpect(jsonPath("$.windowFrom").doesNotExist());
+    }
+
+    @Test
     void aTitleFromTheAiComesInEveryLanguage() throws Exception {
         String body = """
                 {"title":"%s","cat":"recyclable","material":"other","kg":0.1,"qty":1,"windowIdx":0,"door":true,

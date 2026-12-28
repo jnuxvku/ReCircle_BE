@@ -1,8 +1,10 @@
 package com.recircle.post;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.recircle.pickup.PickupView;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
@@ -11,6 +13,7 @@ import java.util.Map;
 public record PostView(
         String id, String titleKey, String title, Map<String, String> titleNames, String descKey, String desc,
         String area, String address, double lat, double lng, int distM,
-        Instant createdAt, Category cat, Material material, double kg, int qty, int windowIdx, boolean door,
+        Instant createdAt, Category cat, Material material, double kg, int qty, int windowIdx,
+        @JsonFormat(pattern = "HH:mm") LocalTime windowFrom, @JsonFormat(pattern = "HH:mm") LocalTime windowTo, boolean door,
         long saves, boolean saved, String giver, int giverShares, String owner, PostStatus status,
         List<String> photos, PickupView pickup) {}
