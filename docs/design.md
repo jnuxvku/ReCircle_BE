@@ -14,7 +14,7 @@ photo → AI result → post → reservation → pickup → scrap dealer → con
 
 - **Status:** `posted → reserved → pickedUp → recycled`. Only `Post.move` changes it. Cancelling a reservation returns the post to `posted`.
 - **Double reservations:** every change locks the post row, so one of two simultaneous requests gets `409 ALREADY_RESERVED`.
-- **Every reservation waits for the giver to accept,** "leave at the door" ones too. In the December 2026 survey, 12 of 20 people did not like sharing their home location with a collector. Sample posts have nobody to accept, so those are accepted at once.
+- **Every reservation waits for the giver to accept,** "leave at the door" ones too. In the December 2026 survey, 13 of 20 Da Nang residents did not like sharing their home location with a collector. Sample posts have nobody to accept, so those are accepted at once.
 - **Accounts** are anonymous and made on first use: a nickname per role and one random key per device, which is also the recovery code. The server stores only its hash. No name, phone number, email or gender is asked for.
 - **Admin** calls need one team password (`ADMIN_PASSWORD`). Without it they are closed.
 - **Address:** only the giver and the collector whose pickup the giver accepted get it. Everyone else gets coordinates rounded to about 110 m. `PostViews` decides this for every endpoint.
